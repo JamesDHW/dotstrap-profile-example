@@ -1,0 +1,5 @@
+theme=Dimidium
+background=#1A1B25
+#keybind = cmd+backspace=esc:w
+keybind = cmd+f=write_scrollback_file:open
+

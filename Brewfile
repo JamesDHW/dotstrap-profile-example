@@ -1,0 +1,71 @@
+
+# tap repositories and their packages
+
+tap homebrew/core
+brew bat
+brew ca-certificates
+brew dockutil
+brew diff-so-fancy
+brew fzf
+brew gettext
+brew git
+brew gmp
+brew gnu-getopt
+brew gnupg
+brew gnutls
+brew icu4c@77
+brew libassuan
+brew libevent
+brew libgcrypt
+brew libgit2
+brew libgpg-error
+brew libidn2
+brew libksba
+brew libnghttp2
+brew libpng
+brew libssh2
+brew libtasn1
+brew libunistring
+brew libusb
+brew libuv
+brew libxau
+brew libxcb
+brew libxdmcp
+brew libxml2
+brew libxmlsec1
+brew lpeg
+brew luajit
+brew luv
+brew neovim
+brew nettle
+brew npth
+brew oath-toolkit
+brew oh-my-posh
+brew oniguruma
+brew openssl@3
+brew p11-kit
+brew pcre2
+brew qrencode
+brew readline
+brew ripgrep
+brew tlrc
+brew tree
+brew tree-sitter
+brew unbound
+brew unibilium
+brew usage
+brew utf8proc
+brew xorgproto
+brew zoxide
+
+tap homebrew/cask
+cask docker-desktop
+cask font-fira-code-nerd-font
+cask ghostty
+cask monitorcontrol
+cask raycast
+
+tap jandedobbeleer/oh-my-posh
+
+tap rcmdnk/file
+brew brew-file

@@ -1,0 +1,145 @@
+
+[init]
+	defaultBranch = main
+[core]
+	pager = diff-so-fancy | less --tabs=4 -RFX
+[interactive]
+	diffFilter = diff-so-fancy --patch
+[color]
+	ui = true
+[color "diff-highlight"]
+	oldNormal = red bold
+	oldHighlight = red bold 52
+	newNormal = green bold
+	newHighlight = green bold 22
+[color "diff"]
+	meta = 11
+	frag = magenta bold
+	func = 146 bold
+	commit = yellow bold
+	old = red bold
+	new = green bold
+	whitespace = red reverse
+[init]
+	defaultBranch = main
+[push]
+	default = current
+	autoSetupRemote = true
+[alias]
+  fancy-log                 = log --date=human --abbrev-commit --decorate
+  fancy-log-summary         = fancy-log --pretty='format:%C(bold blue) %h %C(reset) %C(yellow) [%cn]%C(bold green) %ad - %C(dim white)%s'
+  fancy-log-merged          = fancy-log-summary --merges
+  fancy-log-detail          = fancy-log-summary --numstat
+  fancy-log-graph           = fancy-log-summary --all --graph
+  fancy-list-unstaged       = "!f() { git status -s | awk '/ M / { print $2 }'; }; f"
+  fancy-list-staged         = "!f() { git status -s | awk '/M  / { print $2 }'; }; f"
+  fancy-list-branches       = "!f() { git for-each-ref --sort=-committerdate refs/heads/ --format='%(refname:short)'; }; f"
+  fancy-select-branch       = "!f() { \
+                                branches=$(git fancy-list-branches); \
+                                branch=$(echo \"$branches\" | fzf-tmux -d $(( 2 + $(wc -l <<< \"$branches\") )) +m); \
+                                echo \"$branch\" | sed 's/.* //' | sed 's#remotes/[^/]*/##'; \
+                              }; f"
+  fancy-select-commit-hash  = "!f() { \
+                                git fancy-log-summary \
+                                | fzf -i --info=hidden --header=\"${1:-Select a commit}\" \
+                                | awk '{print $1}'; \
+                              }; f"
+  fancy-add                 = "!f() { \
+                                git fancy-list-unstaged \
+                                | fzf -m -i \
+                                  --info=hidden \
+                                  --marker='++' \
+                                  --header='Select file(s) to stage using TAB and ENTER' \
+                                  --preview 'git diff --color=always --word-diff=color {}' \
+                                | xargs -I % git add %; \
+                              }; f"
+  fancy-stage-files         = fancy-add
+  fancy-add-all             = add -A
+  fancy-reset               = "!f() { \
+                                git fancy-list-staged \
+                                | fzf -m -i \
+                                  --info=hidden \
+                                  --marker='--' \
+                                  --header='Select file(s) to un-stage using TAB and ENTER' \
+                                  --preview 'git diff --staged --color=always --word-diff=color {}' \
+                                | xargs -I % git reset %; \
+                              }; f"
+  fancy-unstage-files       = fancy-reset
+  fancy-reset-all           = reset HEAD^
+  fancy-reset-to-remote     = "!f() { git reset --hard \"origin/$(git branch --show-current)\"; }; f"
+  fancy-checkout            = "!f() { \
+                                git fancy-select-branch \
+                                | xargs -I % git checkout %; \
+                              }; f"
+  fancy-delete              = "!f() { \
+                                git fancy-select-branch \
+                                | xargs -I % git branch -D %; \
+                              }; f"
+  fancy-autofixup           = "!f() { \
+                                COMMIT=$(git fancy-log-summary | fzf | awk '{print $1}'); \
+                                git commit --fixup $COMMIT; \
+                                GIT_SEQUENCE_EDITOR=: git rebase --autosquash --autostash -i $COMMIT^; \
+                              }; f"
+  fancy-amend-last-commit   = commit --amend --no-edit
+  fancy-branch-clean-up     = "!f() { \
+                                git checkout \"${1:-main}\"; \
+                                git pull; \
+                                git branch --merged \
+                                | egrep -v \"(^\\*|master|main|develop)\" \
+                                | xargs git branch -d;\
+                              }; f"
+  fancy-rebase-branch       = "!f() { git pull --rebase origin \"${1:-main}\"; }; f"
+  fancy-history             = reflog --all
+  fancy-cherry-pick         = "!f() { \
+                                branch=$(git fancy-select-branch); \
+                                git fancy-log-summary \"$branch\" \
+                                | fzf -m -i \
+                                  --info=hidden \
+                                  --marker='**' \
+                                  --header='Select commit(s) to cherry-pick onto the current branch using TAB and ENTER' \
+                                | awk '{print $1}' \
+                                | xargs -I % git cherry-pick -m 1 %; \
+                              }; f"
+  fancy-bisect              = "!f() { \
+                                BAD_COMMIT=$(git fancy-select-commit-hash  'Select a known bad commit'); \
+                                GOOD_COMMIT=$(git fancy-select-commit-hash 'Select a known good commit'); \
+                                if [ -z \"$BAD_COMMIT\" ] || [ -z \"$GOOD_COMMIT\" ]; then \
+                                    echo 'Please select a known bad and good commit. Aborting.'; \
+                                    return 1; \
+                                fi; \
+                                git bisect start \"$BAD_COMMIT\" \"$GOOD_COMMIT\"~; \
+                              }; f"
+  fancy-revert              = "!f() { \
+                                git fancy-log-summary \
+                                | fzf -m -i \
+                                  --info=hidden \
+                                  --marker='--' \
+                                  --header='Select commit(s) to revert TAB and ENTER' \
+                                  --preview \"echo {} | cut -f2 -d' ' | xargs -I % git show --color=always %\" \
+                                | awk '{print $1}' \
+                                | xargs -I % git revert -m 1 %; \
+                              }; f"
+  fancy-interactive-rebase  = "!f() { \
+                                  COMMIT=$(git fancy-select-commit-hash); \
+                                  if [ -z \"$COMMIT\" ]; then \
+                                      echo 'No commit selected. Aborting.'; \
+                                      return 1; \
+                                  fi; \
+                                  git rebase -i $COMMIT^; \
+                              }; f"
+
+  co = fancy-checkout
+  cob = checkout -b
+  del = fancy-delete
+  lg = fancy-log-graph
+  ll = fancy-log-detail
+  st = status -sb
+  pop = fancy-reset-all
+  oops = fancy-amend-last-commit
+  shit = fancy-amend-last-commit
+  cln = fancy-branch-clean-up
+  rbs = fancy-rebase-branch
+  pushfwl = push --force-with-lease
+  history = fancy-history
+  alias = !sh -c 'git config --global alias.\"$1\" \"$2\"'
+

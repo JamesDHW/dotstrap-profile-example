@@ -1,0 +1,35 @@
+# custom files
+custom/
+
+# temp files directories
+cache/
+log/
+*.swp
+.DS_Store
+
+# editor configs
+.vscode
+.idea
+
+# zcompile cached files
+*.zwc
+
+# oh-my-zsh source code -> oh-my-zsh will install here, but we don't need to commit the source code
+.github
+.devcontainer
+lib
+plugins
+templates
+themes
+tools
+.editorconfig
+.gitpod.Dockerfile
+.gitpod.yml
+.prettierrc
+CODE_OF_CONDUCT.md
+CONTRIBUTING.md
+LICENSE.txt
+oh-my-zsh.sh
+README.md
+SECURITY.md
+Untitled
